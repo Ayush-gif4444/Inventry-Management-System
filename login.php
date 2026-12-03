@@ -39,7 +39,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $_SESSION['role'] = $user['role'];
 
             if ($user['role'] == 'admin') {
-                header("Location: admin/manage_users.php");
+                 header("Location: index.php");
             }
             elseif ($user['role'] == 'staff') {
                 header("Location: staff/dashboard.php");

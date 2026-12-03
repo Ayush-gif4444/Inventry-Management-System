@@ -1,213 +1,60 @@
 
+<?php
+session_start();
+
+// Protect the dashboard
+if (!isset($_SESSION['user_id'])) {
+    header("Location: login.php");
+    exit();
+}
+
+// This page is for administrators
+if ($_SESSION['role'] !== 'admin') {
+    header("Location: login.php");
+    exit();
+}
+
+$adminName = htmlspecialchars($_SESSION['name'] ?? 'Administrator');
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>STORA | Inventory Management</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
+    <title>STORA | Admin Dashboard</title>
 
-        body {
-            background: #f4f6fa;
-            display: flex;
-        }
+    <link rel="stylesheet" href="assets/css/dashboard.css">
 
-        /* Sidebar */
-        .sidebar {
-            width: 260px;
-            height: 100vh;
-            background: #172033;
-            color: white;
-            padding: 25px 15px;
-            position: fixed;
-            overflow-y: auto;
-        }
-
-        .logo {
-            font-size: 26px;
-            font-weight: bold;
-            padding: 10px 15px 35px;
-            letter-spacing: 2px;
-        }
-
-        .menu-title {
-            color: #8490a5;
-            font-size: 11px;
-            margin: 20px 15px 10px;
-            text-transform: uppercase;
-        }
-
-        .menu-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 13px 15px;
-            color: #cbd2df;
-            text-decoration: none;
-            border-radius: 7px;
-            cursor: pointer;
-            margin-bottom: 5px;
-            font-size: 14px;
-        }
-
-        .menu-item:hover,
-        .menu-item.active {
-            background: #293750;
-            color: white;
-        }
-
-        .arrow {
-            font-size: 12px;
-        }
-
-        .submenu {
-            display: none;
-            padding-left: 20px;
-        }
-
-        .submenu a {
-            display: block;
-            padding: 11px 15px;
-            color: #aeb9cb;
-            text-decoration: none;
-            font-size: 13px;
-            border-radius: 6px;
-        }
-
-        .submenu a:hover {
-            color: white;
-            background: #293750;
-        }
-
-        .submenu.show {
-            display: block;
-        }
-
-        /* Main Content */
-        .main {
-            margin-left: 260px;
-            width: calc(100% - 260px);
-            padding: 30px;
-        }
-
-        .topbar {
-            background: white;
-            padding: 20px 25px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
-        }
-
-        .topbar h2 {
-            color: #172033;
-        }
-
-        .admin {
-            color: #64748b;
-            font-size: 14px;
-        }
-
-        .welcome {
-            margin-top: 30px;
-            margin-bottom: 25px;
-        }
-
-        .welcome h1 {
-            color: #172033;
-            margin-bottom: 8px;
-        }
-
-        .welcome p {
-            color: #8490a5;
-        }
-
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 20px;
-        }
-
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
-        }
-
-        .card p {
-            color: #8490a5;
-            font-size: 14px;
-            margin-bottom: 15px;
-        }
-
-        .card h2 {
-            color: #172033;
-            font-size: 28px;
-        }
-
-        .content-box {
-            background: white;
-            margin-top: 25px;
-            padding: 25px;
-            border-radius: 10px;
-        }
-
-        .content-box h3 {
-            color: #172033;
-            margin-bottom: 10px;
-        }
-
-        @media (max-width: 900px) {
-            .cards {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (max-width: 600px) {
-            .sidebar {
-                width: 210px;
-            }
-
-            .main {
-                margin-left: 210px;
-                width: calc(100% - 210px);
-                padding: 15px;
-            }
-
-            .cards {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 
 <body>
 
+<div class="dashboard-container">
+
     <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
 
-        <div class="logo">STORA.</div>
+        <div class="logo">
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <span>STORA</span>
+        </div>
 
-        <p class="menu-title">Main Menu</p>
+        <div class="sidebar-label">MAIN MENU</div>
 
-        <a href="#" class="menu-item active">
-            <span>▦ Dashboard</span>
+        <a href="index.php" class="menu-link active">
+            <i class="fa-solid fa-house"></i>
+            <span>Dashboard</span>
         </a>
 
         <!-- INVENTORY -->
-        <div class="menu-item" onclick="toggleMenu('inventoryMenu')">
-            <span>▣ Inventory</span>
-            <span class="arrow">⌄</span>
-        </div>
+        <button class="menu-link menu-toggle" data-menu="inventoryMenu">
+            <span><i class="fa-solid fa-boxes-stacked"></i> Inventory</span>
+            <i class="fa-solid fa-chevron-down arrow"></i>
+        </button>
 
         <div class="submenu" id="inventoryMenu">
             <a href="#">Add Product</a>
@@ -217,11 +64,25 @@
             <a href="#">Users</a>
         </div>
 
-        <!-- REPORTS -->
-        <div class="menu-item" onclick="toggleMenu('reportsMenu')">
-            <span>▤ Reports</span>
-            <span class="arrow">⌄</span>
+        <!-- PURCHASE -->
+        <button class="menu-link menu-toggle" data-menu="purchaseMenu">
+            <span><i class="fa-solid fa-cart-shopping"></i> Purchase</span>
+            <i class="fa-solid fa-chevron-down arrow"></i>
+        </button>
+
+        <div class="submenu" id="purchaseMenu">
+            <a href="#">Suppliers</a>
+            <a href="#">Purchase</a>
+            <a href="#">Sales / Orders</a>
+            <a href="#">Invoices</a>
+            <a href="#">Return & Refund</a>
         </div>
+
+        <!-- REPORTS -->
+        <button class="menu-link menu-toggle" data-menu="reportsMenu">
+            <span><i class="fa-solid fa-chart-column"></i> Reports</span>
+            <i class="fa-solid fa-chevron-down arrow"></i>
+        </button>
 
         <div class="submenu" id="reportsMenu">
             <a href="#">Stock Overview</a>
@@ -232,24 +93,24 @@
         </div>
 
         <!-- ACCOUNT -->
-        <div class="menu-item" onclick="toggleMenu('accountMenu')">
-            <span>♙ Account</span>
-            <span class="arrow">⌄</span>
-        </div>
+        <button class="menu-link menu-toggle" data-menu="accountMenu">
+            <span><i class="fa-solid fa-user"></i> Account</span>
+            <i class="fa-solid fa-chevron-down arrow"></i>
+        </button>
 
         <div class="submenu" id="accountMenu">
-            <a href="#">Login</a>
+            <a href="login.php">Login</a>
             <a href="#">Sign Up</a>
             <a href="#">Users</a>
         </div>
 
-        <p class="menu-title">Other</p>
+        <div class="sidebar-label other-label">OTHER</div>
 
         <!-- UTILITIES -->
-        <div class="menu-item" onclick="toggleMenu('utilitiesMenu')">
-            <span>⚙ Utilities</span>
-            <span class="arrow">⌄</span>
-        </div>
+        <button class="menu-link menu-toggle" data-menu="utilitiesMenu">
+            <span><i class="fa-solid fa-gear"></i> Utilities</span>
+            <i class="fa-solid fa-chevron-down arrow"></i>
+        </button>
 
         <div class="submenu" id="utilitiesMenu">
             <a href="#">404 Error</a>
@@ -257,58 +118,283 @@
             <a href="#">Change Log</a>
         </div>
 
+        <div class="sidebar-bottom">
+            <div class="sidebar-help">
+                <i class="fa-solid fa-circle-question"></i>
+                <div>
+                    <strong>Need Help?</strong>
+                    <small>Contact system support</small>
+                </div>
+            </div>
+        </div>
+
     </aside>
 
-    <!-- MAIN DASHBOARD -->
-    <main class="main">
 
-        <div class="topbar">
-            <h2>Dashboard</h2>
-            <div class="admin">Administrator</div>
-        </div>
+    <!-- MAIN AREA -->
+    <main class="main-content">
 
-        <div class="welcome">
-            <h1>Welcome to STORA!</h1>
-            <p>Inventory Management System</p>
-        </div>
+        <!-- TOPBAR -->
+        <header class="topbar">
 
-        <div class="cards">
+            <div class="topbar-left">
+                <button class="mobile-menu" id="mobileMenu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
 
-            <div class="card">
-                <p>Total Products</p>
-                <h2>0</h2>
+                <div>
+                    <h2>Dashboard</h2>
+                    <p>Welcome back to your workspace</p>
+                </div>
             </div>
 
-            <div class="card">
-                <p>Total Categories</p>
-                <h2>0</h2>
+            <div class="topbar-right">
+
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search anything...">
+                </div>
+
+                <!-- NOTIFICATIONS -->
+                <div class="dropdown-wrapper">
+
+                    <button class="icon-button" id="notificationButton"
+                            aria-label="Notifications">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="notification-dot"></span>
+                    </button>
+
+                    <div class="dropdown-panel notification-panel"
+                         id="notificationPanel">
+
+                        <div class="dropdown-heading">
+                            <strong>Notifications</strong>
+                            <span>2 new</span>
+                        </div>
+
+                        <div class="notification-item">
+                            <i class="fa-solid fa-triangle-exclamation warning-icon"></i>
+                            <div>
+                                <strong>Low stock alert</strong>
+                                <p>Some products need restocking.</p>
+                                <small>Recently</small>
+                            </div>
+                        </div>
+
+                        <div class="notification-item">
+                            <i class="fa-solid fa-box-open info-icon"></i>
+                            <div>
+                                <strong>Inventory update</strong>
+                                <p>Your inventory dashboard is ready.</p>
+                                <small>Recently</small>
+                            </div>
+                        </div>
+
+                        <a href="#" class="dropdown-footer">View all notifications</a>
+
+                    </div>
+                </div>
+
+
+                <!-- PROFILE -->
+                <div class="dropdown-wrapper">
+
+                    <button class="profile-button" id="profileButton">
+
+                        <div class="profile-avatar">
+                            <?php echo strtoupper(substr($adminName, 0, 1)); ?>
+                        </div>
+
+                        <div class="profile-info">
+                            <strong><?php echo $adminName; ?></strong>
+                            <small>Administrator</small>
+                        </div>
+
+                        <i class="fa-solid fa-chevron-down"></i>
+
+                    </button>
+
+                    <div class="dropdown-panel profile-panel"
+                         id="profilePanel">
+
+                        <a href="#"><i class="fa-regular fa-user"></i> My Profile</a>
+                        <a href="#"><i class="fa-solid fa-gear"></i> Settings</a>
+                        <div class="dropdown-divider"></div>
+                        <a href="logout.php" class="logout-link">
+                            <i class="fa-solid fa-right-from-bracket"></i> Logout
+                        </a>
+
+                    </div>
+                </div>
+
+            </div>
+        </header>
+
+
+        <!-- DASHBOARD CONTENT -->
+        <section class="page-content">
+
+            <div class="welcome-section">
+                <div>
+                    <h1>Good day, <?php echo $adminName; ?>!</h1>
+                    <p>Here's what's happening with your inventory today.</p>
+                </div>
+
+                <div class="date-display">
+                    <i class="fa-regular fa-calendar"></i>
+                    <?php echo date("d M Y"); ?>
+                </div>
             </div>
 
-            <div class="card">
-                <p>Low Stock Items</p>
-                <h2>0</h2>
+
+            <!-- SUMMARY CARDS -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon blue">
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                        </div>
+                        <span class="stat-label">Inventory</span>
+                    </div>
+                    <h2>0</h2>
+                    <p>Total Products</p>
+                    <a href="#">View products <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon purple">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </div>
+                        <span class="stat-label">Organization</span>
+                    </div>
+                    <h2>0</h2>
+                    <p>Total Categories</p>
+                    <a href="#">View categories <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon orange">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <span class="stat-label">Attention</span>
+                    </div>
+                    <h2>0</h2>
+                    <p>Low Stock Items</p>
+                    <a href="#">Check stock <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon green">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <span class="stat-label">Accounts</span>
+                    </div>
+                    <h2>0</h2>
+                    <p>Total Users</p>
+                    <a href="#">Manage users <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
             </div>
 
-            <div class="card">
-                <p>Total Users</p>
-                <h2>0</h2>
+
+            <!-- CHART AND ALERTS -->
+            <div class="dashboard-grid">
+
+                <div class="panel stock-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Stock Overview</h3>
+                            <p>Inventory activity overview</p>
+                        </div>
+
+                        <select>
+                            <option>This Week</option>
+                            <option>This Month</option>
+                            <option>This Year</option>
+                        </select>
+                    </div>
+
+                    <div class="chart-placeholder">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <h3>Stock analytics will appear here</h3>
+                        <p>Connect your inventory data to display stock trends.</p>
+                    </div>
+                </div>
+
+
+                <div class="panel alerts-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Stock Alerts</h3>
+                            <p>Items requiring attention</p>
+                        </div>
+
+                        <i class="fa-solid fa-ellipsis"></i>
+                    </div>
+
+                    <div class="empty-state">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <h4>No stock alerts yet</h4>
+                        <p>Low-stock and expired products will appear here.</p>
+                    </div>
+                </div>
+
             </div>
 
-        </div>
 
-        <div class="content-box">
-            <h3>Inventory Overview</h3>
-            <p>Your inventory information will appear here.</p>
-        </div>
+            <!-- RECENT ACTIVITY -->
+            <div class="panel activity-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>Recent Activity</h3>
+                        <p>Latest inventory operations</p>
+                    </div>
+
+                    <a href="#">View all</a>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ACTIVITY</th>
+                                <th>USER</th>
+                                <th>DATE</th>
+                                <th>STATUS</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td colspan="4" class="table-empty">
+                                    No recent activities to display.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <p>© <?php echo date("Y"); ?> <strong>STORA</strong>. All rights reserved.</p>
+            <p>Inventory Management System <span>•</span> Version 1.0</p>
+        </footer>
 
     </main>
 
-    <script>
-        function toggleMenu(menuId) {
-            const menu = document.getElementById(menuId);
-            menu.classList.toggle("show");
-        }
-    </script>
+</div>
+
+<script src="assets/js/dashboard.js"></script>
 
 </body>
 </html>
