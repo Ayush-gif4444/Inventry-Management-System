@@ -16,7 +16,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $password = $_POST['password'];
 
     $stmt = $conn->prepare(
-        "SELECT id, full_name, email, password, role
+        "SELECT user_id, full_name, email, password, role
          FROM users
          WHERE email = ?"
     );
