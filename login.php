@@ -1,11 +1,27 @@
 
 <?php
 
+// ==========================================
+// ERROR REPORTING (TEMPORARY DEBUGGING)
+// ==========================================
+
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+ini_set('display_startup_errors', '1');
+ini_set('log_errors', '1');
+
+// ==========================================
+// SESSION AND DATABASE CONNECTION
+// ==========================================
+
 session_start();
 
-require_once __DIR__ . "/Config/DB.php";
+require_once __DIR__ . "/config/db.php";
 
-// If already logged in, redirect to the correct dashboard
+// ==========================================
+// REDIRECT IF ALREADY LOGGED IN
+// ==========================================
+
 if (isset($_SESSION["user_id"]) && isset($_SESSION["role"])) {
 
     $role = strtolower(trim($_SESSION["role"]));
@@ -13,14 +29,20 @@ if (isset($_SESSION["user_id"]) && isset($_SESSION["role"])) {
     if ($role === "admin") {
         header("Location: index.php");
         exit();
+
     } elseif ($role === "department_head") {
         header("Location: DepartmentHead/dashboard.php");
         exit();
+
     } elseif ($role === "teacher" || $role === "staff") {
         header("Location: Teacher/dashboard.php");
         exit();
     }
 }
+
+// ==========================================
+// LOGIN PROCESS
+// ==========================================
 
 $error = "";
 
@@ -35,7 +57,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     } else {
 
-        // Get user details and assigned role
+        // Fetch user information and assigned role
+
         $sql = "SELECT
                     u.user_id,
                     u.full_name,
@@ -54,11 +77,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         if (!$stmt) {
 
+            error_log("Login SQL Prepare Error: " . $conn->error);
+
             $error = "Unable to process your login. Please try again.";
 
         } else {
 
             $stmt->bind_param("s", $email);
+
             $stmt->execute();
 
             $result = $stmt->get_result();
@@ -68,6 +94,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $user = $result->fetch_assoc();
 
                 // Check account status
+
                 if ($user["status"] !== "active") {
 
                     $error = "Your account is inactive. Please contact the administrator.";
@@ -75,14 +102,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 }
 
                 // Verify password
+
                 elseif (password_verify($password, $user["password"])) {
 
                     $role = strtolower(trim($user["role_name"]));
 
                     // Regenerate session ID
+
                     session_regenerate_id(true);
 
-                    // Store user information
+                    // Store user information in session
+
                     $_SESSION["user_id"] = $user["user_id"];
                     $_SESSION["name"] = $user["full_name"];
                     $_SESSION["email"] = $user["email"];
@@ -90,6 +120,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $_SESSION["department_id"] = $user["department_id"];
 
                     // Redirect according to role
+
                     switch ($role) {
 
                         case "admin":
@@ -555,7 +586,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             .login-heading h2 {
                 font-size: 25px;
             }
-
         }
 
     </style>
@@ -582,7 +612,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </div>
 
         </div>
-
 
         <div class="left-content">
 
@@ -624,13 +653,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         </div>
 
-
         <div class="left-footer">
             © <?php echo date("Y"); ?> STORA. All rights reserved.
         </div>
 
     </div>
-
 
     <!-- RIGHT PANEL -->
 
@@ -651,7 +678,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         </div>
 
-
         <!-- ERROR MESSAGE -->
 
         <?php if (!empty($error)): ?>
@@ -667,7 +693,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </div>
 
         <?php endif; ?>
-
 
         <!-- LOGIN FORM -->
 
@@ -694,7 +719,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </div>
 
             </div>
-
 
             <div class="form-group">
 
@@ -728,7 +752,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             </div>
 
-
             <div class="form-options">
 
                 <label class="remember">
@@ -737,7 +760,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </label>
 
             </div>
-
 
             <button type="submit" class="login-button">
 
@@ -749,7 +771,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         </form>
 
-
         <div class="security-note">
 
             <i class="fa-solid fa-shield-halved"></i>
@@ -757,7 +778,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             Secure access for authorized university personnel
 
         </div>
-
 
         <div class="bottom-text">
 
@@ -773,7 +793,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 </div>
 
-
 <!-- SHOW / HIDE PASSWORD -->
 
 <script>
@@ -783,7 +802,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     const passwordInput = document.getElementById("password");
 
     const eyeIcon = document.getElementById("eyeIcon");
-
 
     togglePassword.addEventListener("click", function () {
 
@@ -812,5 +830,4 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 </script>
 
 </body>
-
 </html>
