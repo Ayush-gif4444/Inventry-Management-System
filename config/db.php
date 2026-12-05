@@ -1,11 +1,11 @@
 
 <?php
 
-$host = "127.0.0.1";
-$port = 3307;
-$username = "root";
-$password = "";
-$database = "UniversityInventry";
+$host = getenv("DB_HOST") ?: "127.0.0.1";
+$port = (int)(getenv("DB_PORT") ?: 3307);
+$username = getenv("DB_USERNAME") ?: "root";
+$password = getenv("DB_PASSWORD") ?: "";
+$database = getenv("DB_DATABASE") ?: "UniversityInventry";
 
 $conn = new mysqli(
     $host,
